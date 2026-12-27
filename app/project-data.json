@@ -1,0 +1,36 @@
+{
+  "projects": [
+    {
+      "name": "Contributor Onboarding",
+      "owner": "Mona Patel",
+      "status": "On track",
+      "recentActivity": "Updated the setup guide and opened a review for the first-run checklist.",
+      "priority": "High",
+      "summary": "Make it easier for new contributors to set up the project and find their first task."
+    },
+    {
+      "name": "Release Readiness",
+      "owner": "Jordan Lee",
+      "status": "At risk",
+      "recentActivity": "Flagged two unresolved release blockers in the weekly readiness review.",
+      "priority": "High",
+      "summary": "Coordinate outstanding fixes and verification needed for the next stable release."
+    },
+    {
+      "name": "Accessibility Improvements",
+      "owner": "Sam Rivera",
+      "status": "In progress",
+      "recentActivity": "Completed keyboard-navigation checks on the account settings flow.",
+      "priority": "Medium",
+      "summary": "Improve keyboard access, screen-reader support, and contrast across key workflows."
+    },
+    {
+      "name": "Documentation Refresh",
+      "owner": "Avery Chen",
+      "status": "On track",
+      "recentActivity": "Published revised API examples and requested feedback from maintainers.",
+      "priority": "Low",
+      "summary": "Keep contributor and user documentation accurate, concise, and easy to navigate."
+    }
+  ]
+}

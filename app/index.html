@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A quick overview of project status, ownership, activity, and priority.">
+    <title>Project Pulse</title>
+    <link rel="stylesheet" href="styles.css">
+    <script type="module">
+      const projectGrid = document.querySelector("#project-grid");
+      const dashboardMessage = document.querySelector("#dashboard-message");
+
+      function createTextElement(tagName, className, text) {
+        const element = document.createElement(tagName);
+        element.className = className;
+        element.textContent = text;
+        return element;
+      }
+
+      function classToken(value) {
+        return value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      }
+
+      function isProject(project) {
+        return project !== null
+          && typeof project === "object"
+          && ["name", "owner", "status", "recentActivity", "priority", "summary"]
+            .every((field) => typeof project[field] === "string" && project[field].trim() !== "");
+      }
+
+      function showMessage(message, isError = false) {
+        dashboardMessage.hidden = false;
+        dashboardMessage.className = isError
+          ? "dashboard-message dashboard-message--error"
+          : "dashboard-message";
+        dashboardMessage.setAttribute("role", isError ? "alert" : "status");
+        dashboardMessage.setAttribute("aria-live", isError ? "assertive" : "polite");
+        dashboardMessage.textContent = message;
+      }
+
+      function renderProject(project) {
+        const card = document.createElement("article");
+        card.className = "project-card";
+
+        const top = document.createElement("div");
+        top.className = "project-card__top";
+
+        const titleGroup = document.createElement("div");
+        titleGroup.append(
+          createTextElement("h2", "project-card__title", project.name),
+          createTextElement("p", "project-card__owner", "")
+        );
+        const owner = titleGroup.querySelector(".project-card__owner");
+        owner.append(
+          document.createTextNode("Owner: "),
+          createTextElement("strong", "", project.owner)
+        );
+
+        const status = createTextElement(
+          "span",
+          `status-badge status-badge--${classToken(project.status)}`,
+          project.status
+        );
+        top.append(titleGroup, status);
+
+        const summary = createTextElement("p", "project-card__summary", project.summary);
+        const activity = document.createElement("p");
+        activity.className = "recent-activity";
+        activity.append(
+          createTextElement("span", "recent-activity__label", "Recent activity"),
+          document.createTextNode(project.recentActivity)
+        );
+
+        const meta = document.createElement("div");
+        meta.className = "project-card__meta";
+        const priority = document.createElement("span");
+        priority.className = `priority priority--${classToken(project.priority)}`;
+        priority.append(
+          createTextElement("span", "priority__label", "Priority:"),
+          document.createTextNode(` ${project.priority}`)
+        );
+        meta.append(priority);
+        card.append(top, summary, activity, meta);
+        return card;
+      }
+
+      async function loadProjects() {
+        try {
+          const response = await fetch("project-data.json");
+          if (!response.ok) {
+            throw new Error(`The project data request failed (HTTP ${response.status}).`);
+          }
+
+          const data = await response.json();
+          if (!data || !Array.isArray(data.projects) || !data.projects.every(isProject)) {
+            throw new Error("The project data is missing a valid projects list or required project details.");
+          }
+
+          if (data.projects.length === 0) {
+            projectGrid.replaceChildren();
+            showMessage("There are no projects to display yet.");
+            return;
+          }
+
+          projectGrid.replaceChildren(...data.projects.map(renderProject));
+          dashboardMessage.hidden = true;
+          dashboardMessage.textContent = "";
+        } catch (error) {
+          projectGrid.replaceChildren();
+          const detail = error instanceof Error ? ` ${error.message}` : "";
+          showMessage(`We couldn’t load the project data. Check project-data.json and refresh the page.${detail}`, true);
+        } finally {
+          projectGrid.setAttribute("aria-busy", "false");
+        }
+      }
+
+      loadProjects();
+    </script>
+  </head>
+  <body>
+    <main class="dashboard">
+      <header class="dashboard-header">
+        <p class="dashboard-eyebrow">Team overview</p>
+        <h1 class="dashboard-title">Project Pulse</h1>
+        <p class="dashboard-description">
+          A clear view of what the team is building, who is leading it, and where help is needed.
+        </p>
+      </header>
+
+      <section aria-label="Projects">
+        <p class="dashboard-message" id="dashboard-message" role="status" aria-live="polite">
+          Loading projects…
+        </p>
+        <div class="project-grid" id="project-grid" aria-live="polite" aria-busy="true"></div>
+      </section>
+    </main>
+  </body>
+</html>
